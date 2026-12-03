@@ -23,10 +23,12 @@ func HandlerLoginPage(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+
+
 func HandlerLogin(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 	name := r.FormValue("username")
 	password := r.FormValue("password")
-
+	
 	user, err := users.GetUserByName(name, db)
 	if err != nil {
 		if errors.Is(err, users.ErrUserNotFound) {

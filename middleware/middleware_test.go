@@ -2,7 +2,6 @@ package middleware
 
 import (
 	"go-auth-lab/internal/testutil"
-
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -145,3 +144,5 @@ func TestRequireCSRF(t *testing.T) {
 		t.Error("expected handler function to execute")
 	}
 }
+
+

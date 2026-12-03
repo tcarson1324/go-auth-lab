@@ -4,15 +4,12 @@ import (
 	"database/sql"
 	"testing"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
+	"go-auth-lab/internal/database"
 )
 
 func SetupTestDB(t *testing.T) *sql.DB {
 	t.Helper()
-	db, err := sql.Open(
-		"pgx",
-		"host=/var/run/postgresql dbname=go_auth_lab_test user=taylor",
-	)
+	db, err := database.Open("TEST_DATABASE_URL", database.DefaultTestURL)
 	if err != nil {
 		t.Fatalf("could not open test database: %v", err)
 	}

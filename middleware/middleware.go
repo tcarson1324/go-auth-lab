@@ -6,7 +6,9 @@ import (
 	"database/sql"
 	"errors"
 	"go-auth-lab/sessions"
+	"go-auth-lab/ratelimit"
 	"net/http"
+	"net"
 )
 
 type contextKey string
@@ -84,4 +86,20 @@ func CSRFTokenFromContext(ctx context.Context) (string, bool) {
 
 func ContextWithUserID(ctx context.Context, userID int64) context.Context {
 	return context.WithValue(ctx, userIDKey, userID)
+}
+
+func RateLimitMiddleWare(rl *ratelimit.RateLimiter, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request){
+		ip, _, err := net.SplitHostPort(r.RemoteAddr)
+		if err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+		ok := rl.AllowAttempt(ip)
+		if !ok {
+			http.Error(w, "Too many login attempts. Please try again later.", http.StatusTooManyRequests)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
